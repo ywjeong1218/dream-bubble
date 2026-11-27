@@ -34,18 +34,23 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#120f2e;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100vw;height:100vh;height:100dvh}
-#snd{position:fixed;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.12);color:#fff;font-size:17px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:2;cursor:pointer;text-shadow:0 0 6px rgba(214,92,180,.7)}
+#safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#snd{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.12);color:#fff;font-size:17px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:2;cursor:pointer;text-shadow:0 0 6px rgba(214,92,180,.7)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="safe" aria-hidden="true"></div>
 <button id="snd" aria-label="소리 켜기/끄기">♪</button>
 <script>
 (()=>{
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR,S,cx,cy;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);S=Math.min(W,H)/400;cx=W/2;cy=H*0.42;}
-addEventListener('resize',resize);resize();
+// safe-area insets (notch / Dynamic Island / home indicator), read from a CSS env() probe
+const safeEl=document.getElementById('safe');let SA={t:0,r:0,b:0,l:0};
+function readSafe(){try{const s=getComputedStyle(safeEl);SA={t:parseFloat(s.paddingTop)||0,r:parseFloat(s.paddingRight)||0,b:parseFloat(s.paddingBottom)||0,l:parseFloat(s.paddingLeft)||0};}catch(e){}}
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);S=Math.min(W,H)/400;cx=W/2;cy=H*0.42;readSafe();}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
 
 /* ---------- storage ---------- */
 let best=0;try{best=+localStorage.getItem('dreamBubbleBest')||0}catch(e){}
@@ -337,9 +342,9 @@ function easeOut(k){return 1-Math.pow(1-k,3);}
 
 function drawHUD(){
   if(state==='play'){
-    txt(String(score),W/2,46*S,40*S,'#fff',1,800);
-    txt('BEST '+best,W/2,76*S,12*S,'#fff',0.85,600);
-    for(let i=0;i<3;i++)drawBubble(22*S+i*22*S,26*S,8*S,(i*80+t*30)%360,i<lives?1:0.2);
+    txt(String(score),W/2,46*S+SA.t,40*S,'#fff',1,800);
+    txt('BEST '+best,W/2,76*S+SA.t,12*S,'#fff',0.85,600);
+    for(let i=0;i<3;i++)drawBubble(22*S+SA.l+i*22*S,26*S+SA.t,8*S,(i*80+t*30)%360,i<lives?1:0.2);
     if(combo>1)txt('콤보 '+combo,W/2,H*0.66,15*S,'#fff',0.9,700);
   }
   if(state==='title'){

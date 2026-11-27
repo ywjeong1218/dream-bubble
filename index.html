@@ -60,9 +60,27 @@ function saveBest(){try{localStorage.setItem('dreamBubbleBest',best)}catch(e){}}
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 
 /* ---------- audio (synthesized, no files) ---------- */
-let AC=null,master,wetIn,muted=false,hold=null;
+let AC=null,master,wetIn,muted=false,hold=null,unlocked=false,silentEl=null;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function resumeAC(){if(AC&&AC.state!=='running'){try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{});}catch(e){}}} // also covers iOS 'interrupted'
+// iOS: make Web Audio play even when the ring/silent switch is on
+function playbackSession(){
+  try{if(navigator.audioSession){if(navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';return;}}catch(e){}
+  if(!IOS||silentEl)return; // older iOS fallback: a short silent <audio> clip moves the page to the "playback" audio category
+  try{const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.setAttribute('playsinline','');silentEl.setAttribute('x-webkit-airplay','deny');
+    const p=silentEl.play();if(p&&p.catch)p.catch(()=>{silentEl=null;});}catch(e){silentEl=null;}
+}
+// called on every user gesture (capture phase): create/resume the context inside the gesture itself
+function unlockAudio(){
+  playbackSession();initAudio();if(!AC)return;resumeAC();
+  if(!unlocked){unlocked=true;try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0);}catch(e){}}
+}
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 function initAudio(){
-  if(AC){if(AC.state==='suspended')AC.resume();return;}
+  if(AC){resumeAC();return;}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
   master=AC.createGain();master.gain.value=0.8;
   const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
@@ -185,7 +203,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(holding){holding=false;holdStop();r=0;}if(AC&&AC.state==='running')AC.suspend();}
-  else if(AC&&AC.state==='suspended')AC.resume();
+  else resumeAC(); // if iOS refuses without a gesture, the next touch resumes it via unlockAudio
 });
 const sndBtn=document.getElementById('snd');
 sndBtn.addEventListener('click',()=>{initAudio();muted=!muted;sndBtn.textContent=muted?'×':'♪';if(muted)holdStop();bgmVol(muted?0:0.55);});

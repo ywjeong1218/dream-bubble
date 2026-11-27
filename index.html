@@ -8,10 +8,10 @@
 <!-- app / PWA -->
 <meta name="theme-color" content="#120f2e">
 <meta name="color-scheme" content="dark">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest?v=__BUILD__">
+<link rel="icon" href="icons/favicon.svg?v=__BUILD__" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png?v=__BUILD__" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=__BUILD__">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -191,7 +191,7 @@ function startGame(){score=0;combo=0;lives=3;state='play';newBest=false;startBGM
 function press(){
   initAudio();
   if(state==='title'){startGame();tone(660,0.8,0.1,'sine',true);return;}
-  if(state==='over'){if(t-overT>0.9)startGame();return;}
+  if(state==='over'){if(t-overT>0.9){if(updateReady){location.reload();return;}startGame();}return;}
   if(state==='play'&&!holding&&r===0){holding=true;holdStart();}
 }
 function release(){if(state==='play'&&holding){holding=false;holdStop();judge();}}
@@ -204,8 +204,21 @@ addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(holding){holding=false;holdStop();r=0;}if(AC&&AC.state==='running')AC.suspend();}
-  else resumeAC(); // if iOS refuses without a gesture, the next touch resumes it via unlockAudio
+  else{resumeAC();checkUpdate();} // if iOS refuses without a gesture, the next touch resumes it via unlockAudio
 });
+
+/* ---------- update check: a tab or home-screen app left open keeps the old build, so compare with the deployed version ---------- */
+const BUILD='__BUILD__'; // replaced with the commit hash by the Pages workflow
+let updateReady=false;
+function checkUpdate(){
+  if(BUILD.charAt(0)==='_')return; // local run: no version.json
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||!j.build||j.build===BUILD)return;
+    if(state==='title')location.reload(); // nothing to lose on the title screen
+    else updateReady=true;                // mid-run: reload on the next "tap to sleep again"
+  }).catch(()=>{});
+}
+checkUpdate();
 const sndBtn=document.getElementById('snd');
 sndBtn.addEventListener('click',()=>{initAudio();muted=!muted;sndBtn.textContent=muted?'×':'♪';if(muted)holdStop();bgmVol(muted?0:0.55);});
 
@@ -276,6 +289,8 @@ const noise=document.createElement('canvas');noise.width=noise.height=128;
 {const n=noise.getContext('2d'),id=n.createImageData(128,128);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=20;}n.putImageData(id,0,0);}
 const noisePat=ctx.createPattern(noise,'repeat');
 const FONT='"Pretendard","Apple SD Gothic Neo","Noto Sans KR",ui-rounded,system-ui,sans-serif';
+// shrink a font size only when the text would be wider than maxW (narrow phones)
+function fitSize(s,size,weight,maxW){ctx.save();ctx.font=weight+' '+size+'px '+FONT;const w=ctx.measureText(s).width;ctx.restore();return w>maxW?size*maxW/w:size;}
 function txt(s,x,y,size,color,alpha,weight){ctx.save();ctx.globalAlpha=alpha==null?1:Math.max(0,alpha);ctx.font=(weight||700)+' '+size+'px '+FONT;
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(150,120,255,0.75)';ctx.shadowBlur=10;ctx.fillStyle=color||'#fff';ctx.fillText(s,x,y);ctx.restore();}
 function drawBubble(x,y,r,hue,a,glow){
@@ -377,7 +392,8 @@ function drawHUD(){
   }
   if(state==='over'){
     ctx.fillStyle='rgba(10,8,30,0.45)';ctx.fillRect(0,0,W,H);
-    txt('잠에서 깼어요',W/2,H*0.26,30*S,'#fff',1,800);
+    const overMsg='다음에는 더 깊이 잠들어봐요';
+    txt(overMsg,W/2,H*0.26,fitSize(overMsg,30*S,800,W-40*S-SA.l-SA.r),'#fff',1,800);
     txt(String(score),W/2,H*0.4,64*S,'#fff',1,800);
     txt(newBest?'✦ NEW BEST ✦':'BEST '+best,W/2,H*0.4+50*S,15*S,newBest?'#fff6c2':'#fff',1,800);
     if(t-overT>0.9)txt('탭해서 다시 잠들기',W/2,H*0.66,17*S,'#fff',0.55+0.45*Math.sin(t*3),800);

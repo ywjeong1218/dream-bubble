@@ -191,7 +191,7 @@ function startGame(){score=0;combo=0;lives=3;state='play';newBest=false;startBGM
 function press(){
   initAudio();
   if(state==='title'){startGame();tone(660,0.8,0.1,'sine',true);return;}
-  if(state==='over'){if(t-overT>0.9){if(updateReady){location.reload();return;}startGame();}return;}
+  if(state==='over'){if(t-overT>0.9){if(updateReady&&goToBuild(updateReady))return;startGame();}return;}
   if(state==='play'&&!holding&&r===0){holding=true;holdStart();}
 }
 function release(){if(state==='play'&&holding){holding=false;holdStop();judge();}}
@@ -209,13 +209,19 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ---------- update check: a tab or home-screen app left open keeps the old build, so compare with the deployed version ---------- */
 const BUILD='__BUILD__'; // replaced with the commit hash by the Pages workflow
-let updateReady=false;
+let updateReady='';
+// open the new build under a new URL (?v=build) so the browser's 10-minute HTML cache is bypassed;
+// try each build only once per session so a lagging CDN can never cause a reload loop
+function goToBuild(b){
+  try{if(sessionStorage.getItem('dreamBubbleReloadFor')===b)return false;sessionStorage.setItem('dreamBubbleReloadFor',b);}catch(e){return false;}
+  location.replace(location.pathname+'?v='+encodeURIComponent(b));return true;
+}
 function checkUpdate(){
   if(BUILD.charAt(0)==='_')return; // local run: no version.json
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.build||j.build===BUILD)return;
-    if(state==='title')location.reload(); // nothing to lose on the title screen
-    else updateReady=true;                // mid-run: reload on the next "tap to sleep again"
+    if(state==='title')goToBuild(j.build); // nothing to lose on the title screen
+    else updateReady=j.build;              // mid-run: switch on the next "tap to sleep again"
   }).catch(()=>{});
 }
 checkUpdate();

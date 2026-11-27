@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "꿈방울 · Dream Bubble",
+  "short_name": "꿈방울",
+  "description": "꾹 눌러 방울을 키우고, 원에 딱 맞을 때 놓아요. 밤하늘을 꿈으로 채우는 게임",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#120f2e",
+  "theme_color": "#120f2e",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

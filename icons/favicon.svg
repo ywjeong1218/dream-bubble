@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070a24"/>
+      <stop offset=".45" stop-color="#1c1848"/>
+      <stop offset=".7" stop-color="#4a2f6e"/>
+      <stop offset="1" stop-color="#1a1238"/>
+    </linearGradient>
+    <radialGradient id="bub" cx=".38" cy=".38" r=".7">
+      <stop offset="0" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset=".72" stop-color="#b8e6ff" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#d6b8ff" stop-opacity=".65"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <circle cx="14" cy="13" r="4.5" fill="#f4f0ff"/>
+  <circle cx="32" cy="33" r="20" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4"/>
+  <circle cx="32" cy="33" r="20" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.5 3.5"/>
+  <circle cx="32" cy="33" r="16.5" fill="url(#bub)" stroke="#ffd6f2" stroke-width="1.2"/>
+  <ellipse cx="25.5" cy="26" rx="3.2" ry="1.4" fill="#fff" fill-opacity=".85" transform="rotate(-40 25.5 26)"/>
+</svg>

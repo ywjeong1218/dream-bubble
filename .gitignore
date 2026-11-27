@@ -1,0 +1,17 @@
+# 기획 문서 (공개하지 않음)
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# 에디터
+.vscode/
+.idea/
+*.swp
+
+# 기타
+node_modules/
+*.log

@@ -1,11 +1,15 @@
 # 꿈방울 · Dream Bubble
 
-![꿈방울](og-image.png)
+![꿈방울](og-image.jpg)
 
 > 꾹 눌러 방울을 키우고, 점선 원에 딱 맞을 때 놓아요. 밤하늘을 꿈으로 채우는 원터치 하이스코어 게임.
 
 ### **[▶ 지금 플레이하기](https://ywjeong1218.github.io/dream-bubble/)**
 설치·로그인 없이 휴대폰 브라우저에서 바로 열립니다. "홈 화면에 추가"하면 전체 화면 앱처럼 실행돼요.
+
+<img src="assets/qr-dream-bubble.png" width="180" alt="꿈방울 플레이 링크 QR 코드">
+
+휴대폰 카메라로 QR 코드를 비추면 바로 플레이할 수 있어요.
 
 ---
 
@@ -120,7 +124,8 @@ GOOD에는 히트스탑과 플래시를 **일부러 넣지 않았습니다.** �
 index.html             게임 (HTML·CSS·JS 한 파일)
 privacy.html           개인정보처리방침
 manifest.webmanifest   PWA 설정
-og-image.png           링크 미리보기 썸네일 (1200×630)
+og-image.jpg           링크 미리보기 썸네일 (1200×630)
+assets/                README용 자료 (플레이 링크 QR 코드)
 icons/                 앱 아이콘 (192, 512, maskable 512, apple-touch 180, favicon)
 .nojekyll              GitHub Pages의 Jekyll 처리 끄기
 ```
@@ -131,7 +136,7 @@ icons/                 앱 아이콘 (192, 512, maskable 512, apple-touch 180, f
 python -m http.server 8080     # → http://localhost:8080
 ```
 
-배포는 GitHub Actions(`.github/workflows/pages.yml`)가 맡습니다. `main`에 push하면 공개 파일(`index.html`, `privacy.html`, `manifest.webmanifest`, `og-image.png`, `icons/`)만 모아 GitHub Pages에 자동 배포합니다. 저장소 **Settings → Pages**의 Source는 **GitHub Actions**입니다.
+배포는 GitHub Actions(`.github/workflows/pages.yml`)가 맡습니다. `main`에 push하면 공개 파일(`index.html`, `privacy.html`, `manifest.webmanifest`, `og-image.jpg`, `icons/`)만 모아 GitHub Pages에 자동 배포합니다. 저장소 **Settings → Pages**의 Source는 **GitHub Actions**입니다.
 
 ## 개인정보
 
